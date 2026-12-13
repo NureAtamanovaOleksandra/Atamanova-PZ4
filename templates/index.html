@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="5">
+  <title>ПЗ4 — Моніторинг температури</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 30px auto;
+      padding: 0 20px;
+      background: #f5f7fa;
+      color: #222;
+    }
+
+    h1 {
+      text-align: center;
+      color: #1a3e72;
+    }
+
+    .subtitle,
+    .datetime {
+      text-align: center;
+      color: #555;
+    }
+
+    .card {
+      margin: 25px 0;
+      padding: 30px;
+      background: white;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .temperature {
+      margin-top: 15px;
+      font-size: 48px;
+      font-weight: bold;
+      color: #1a3e72;
+    }
+
+    .no-data {
+      color: #777;
+    }
+
+    h2 {
+      color: #1a3e72;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+    }
+
+    th,
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+
+    th {
+      background: #1a3e72;
+      color: white;
+    }
+
+    footer {
+      margin-top: 25px;
+      text-align: center;
+      color: #666;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Практичне заняття №4</h1>
+
+  <p class="subtitle">
+    Атаманова О.П. · СТМм-26-1<br>
+    ESP32 + DS18B20 → Flask на Render
+  </p>
+
+  <p class="datetime">
+    Час сервера: {{ now.strftime("%d.%m.%Y %H:%M:%S") }} UTC
+  </p>
+
+  <div class="card">
+    <div>Поточна температура</div>
+
+    {% if latest_temperature is not none %}
+      <div class="temperature">
+        {{ "%.2f"|format(latest_temperature) }} °C
+      </div>
+    {% else %}
+      <div class="temperature no-data">— °C</div>
+      <p class="no-data">Немає даних. Очікування показань ESP32.</p>
+    {% endif %}
+  </div>
+
+  <h2>Останні 10 вимірювань</h2>
+
+  {% if temps %}
+    <table>
+      <thead>
+        <tr>
+          <th>Температура, °C</th>
+          <th>Час отримання, UTC</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for measurement in temps %}
+          <tr>
+            <td>{{ "%.2f"|format(measurement.value) }}</td>
+            <td>
+              {{ measurement.time.strftime("%d.%m.%Y %H:%M:%S") }}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="no-data">Вимірювань поки немає.</p>
+  {% endif %}
+
+  <footer>
+    Сторінка автоматично оновлюється кожні 5 секунд.
+  </footer>
+</body>
+</html>
